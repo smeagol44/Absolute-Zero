@@ -1,0 +1,33 @@
+name: Installation help
+description: Get help starting a package or installing your own media
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Use text only. Keep game files, screenshots, logs, dumps, profiles, replays, personal paths and network details private.
+  - type: dropdown
+    id: product
+    attributes:
+      label: Product
+      options: [Absolute Zero, Remaster Cinematics, Archipelago]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Release version, platform and OS version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you try?
+      description: Include the steps and the first point where something went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Type only the relevant error after removing private details.
+    validations:
+      required: true
