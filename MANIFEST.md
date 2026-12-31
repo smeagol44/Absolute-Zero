@@ -2,7 +2,7 @@
 
 After the first publication the [downloads branch](https://github.com/smeagol44/Absolute-Zero/tree/downloads) provides [releases.json](https://raw.githubusercontent.com/smeagol44/Absolute-Zero/downloads/releases.json) and a readable list of downloads. Until then treat a missing catalog as unavailable. Never infer a game version from release dates.
 
-Schema 1 starts with the following empty catalog.
+The [machine-readable schema](catalog.schema.json) describes version 1. The catalog starts with the following empty catalog.
 
 ```json
 {"schema":1,"products":{}}

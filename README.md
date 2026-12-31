@@ -8,6 +8,8 @@ A native PC adaptation of *Mortal Kombat Mythologies: Sub-Zero*, powered by the 
 
 ## Choose a download
 
+Once the first release is available, the [download catalog](https://github.com/smeagol44/Absolute-Zero/tree/downloads) lists the latest version of each product first, followed by older versions.
+
 | Product | Where to look | What to choose |
 | --- | --- | --- |
 | Absolute Zero | [Game releases](https://github.com/smeagol44/Absolute-Zero/releases?q=Absolute+Zero+v) | Windows x64 ZIP, Linux x86-64 AppImage or Steam Deck AppImage |
@@ -16,7 +18,7 @@ A native PC adaptation of *Mortal Kombat Mythologies: Sub-Zero*, powered by the 
 
 Expand **Assets** on the release page. Choose the file for your system. GitHub’s automatic source archives contain the guides in this repository. If a product has no release here yet, its downloads are pending.
 
-The game and companion have separate version numbers. Check the compatibility section of each release before updating. You can keep playing without installing the companion. Each release includes its own changelog, checksums and [notices](NOTICES.md).
+The game and companion have separate version numbers. Check the release notes and the compatibility requirements in `manifest.json` before updating. You can keep playing without installing the companion. Each release includes its own changelog, checksums and [notices](NOTICES.md).
 
 ## Before reporting a problem
 
