@@ -1,20 +1,16 @@
-import { home, latest, fileFor, suggestPlatform, loadCatalog } from './catalog.js';
+import { latest, fileFor, suggestPlatform, loadCatalog } from './catalog.js';
 import { copy } from './copy.js';
 
 const $ = selector => document.querySelector(selector);
 const panel = $('#panel');
 const content = $('#content');
 const platforms = { windows: 'Windows', linux: 'Linux', steamdeck: 'Steam Deck' };
-const products = { game: 'Absolute Zero', remaster: 'Remaster Cinematics' };
 let language = navigator.language?.startsWith('es') ? 'es' : 'en';
 let platform = suggestPlatform(navigator);
 let companionPlatform = platform;
 let catalog;
 let loading = false;
 let page;
-let historyProduct = 'game';
-let historyVersion;
-let hashView;
 
 function preference(name, value) {
   try {
@@ -54,25 +50,26 @@ function icon(name) {
   return svg;
 }
 
-function link(url, label, symbol = 'external') {
-  const a = el('a', 'text-link', label, icon(symbol));
-  a.href = url;
-  return a;
+function download(file, className, ...children) {
+  const anchor = el('a', className, ...children);
+  anchor.href = file.url;
+  anchor.download = file.name;
+  return anchor;
 }
 
-function action(label, handler, className = 'text-link') {
-  const b = el('button', className, label);
-  b.onclick = handler;
-  return b;
+function action(label, handler) {
+  const button = el('button', '', label);
+  button.onclick = handler;
+  return button;
 }
 
-function choices(label, items, selected, onChange, withIcons = false) {
+function platformChoices(selected, onChange) {
   const buttons = el('div', 'choices');
   buttons.setAttribute('role', 'group');
-  buttons.setAttribute('aria-label', t(label));
-  for (const [id, name] of Object.entries(items)) {
-    const button = action(name, () => onChange(id), '');
-    if (withIcons) button.prepend(icon(id));
+  buttons.setAttribute('aria-label', t('platform'));
+  for (const [id, name] of Object.entries(platforms)) {
+    const button = action(name, () => onChange(id));
+    button.prepend(icon(id));
     button.setAttribute('aria-pressed', String(id === selected));
     button.dataset.choice = id;
     buttons.append(button);
@@ -80,68 +77,46 @@ function choices(label, items, selected, onChange, withIcons = false) {
   return buttons;
 }
 
-function platformChoices(current, onChange) {
-  return choices('platform', platforms, current, onChange, true);
-}
-
 function paragraph(key) { return el('p', '', t(key)); }
-function heading(key) { return el('h3', '', t(key)); }
-function details(label, ...nodes) {
-  return el('details', '', el('summary', '', t(label)), ...nodes);
-}
 function current(product) { return latest(catalog?.products[product]); }
 
-function warning(product, showPending = true) {
+function warning(product) {
   const issue = catalog?.issues[product];
-  if (loading || (!issue && current(product))) return [];
-  const status = el('div', 'status', issue || showPending ? t(issue || 'pending') : '');
-  if (issue) status.append(action(t('retry'), refresh, ''));
-  status.append(link(home + '/releases', 'GitHub Releases'));
-  return [status];
-}
-
-function openHash(record, file) {
-  hashView = { record, file, previous: panel.open && page, scroll: panel.scrollTop };
-  openPanel('verify');
-}
-
-function hashButton(record, file) {
-  const button = action('SHA-256', () => openHash(record, file), '');
-  button.prepend(icon('shield'));
-  button.setAttribute('aria-label', 'SHA-256 · ' + file.name);
-  return button;
+  if (loading || !issue) return [];
+  return [el('div', 'status', t(issue), action(t('retry'), refresh))];
 }
 
 function primary(product, system) {
   const record = current(product);
   const file = fileFor(record, 'application', system);
-  const button = el(file ? 'a' : 'button', 'cta');
-  const result = [el('div', 'cta-shell', button)];
-  let label;
+  const shell = el('div', 'cta-shell');
+  const result = [shell];
   if (file) {
-    label = t('for', platforms[system]);
-    button.href = file.url;
-    button.append(icon('download'));
-    result.push(el('div', 'meta', el('span', '', 'v' + record.version),
-      el('span', '', size(file.size)), el('span', '', format(file)),
-      hashButton(record, file)));
-  } else if (!record) {
-    button.disabled = true;
-    label = loading ? t('loading') : catalog?.issues[product] ? t('unavailable') : t('pending');
-  } else if (!system) {
-    if (product === 'remaster') return [el('p', 'smallprint', 'v' + record.version + ' · ' + t('desktop')),
-      ...warning(product)];
-    label = t('choose');
-    button.onclick = () => openPanel('platforms');
-    result.push(el('p', 'meta', 'v' + record.version + ' · ' + t('desktop')));
+    shell.append(download(file, 'cta', icon('download'), t('for', platforms[system])));
+    const format = file.name.split('.').at(-1);
+    const meta = el('div', 'meta', el('span', '', 'v' + record.version),
+      el('span', '', size(file.size)), el('span', '', format === 'zip' ? 'ZIP' : format));
+    const requirements = record.compatibility[system];
+    if (typeof requirements === 'string' && requirements.trim()) {
+      meta.append(el('span', '', requirements.replaceAll('>= ', '≥ ')));
+    }
+    result.push(meta);
+  } else if (record && !system) {
+    const prompt = el('p', 'meta', 'v' + record.version + ' · ' + t('desktop'));
+    if (product === 'remaster') return [prompt, ...warning(product)];
+    const choose = action(t('choose'), () => openPanel('platforms'));
+    choose.className = 'cta';
+    shell.append(choose);
+    result.push(prompt);
   } else {
-    label = t('absent', platforms[system]);
+    const label = record ? t('absent', platforms[system])
+      : loading ? t('loading') : catalog?.issues[product] ? t('unavailable') : t('pending');
+    const button = el('button', 'cta', label);
     button.disabled = true;
-    result.push(el('p', 'meta', 'v' + record.version + ' · ' + t('switch')));
+    shell.append(button);
+    if (record) result.push(el('p', 'meta', 'v' + record.version + ' · ' + t('switch')));
   }
-  button.append(label);
-  result.push(...warning(product, false));
-  return result;
+  return [...result, ...warning(product)];
 }
 
 function setPlatform(id) {
@@ -164,46 +139,9 @@ function renderDownloads() {
   }
 }
 
-function compatibility(record) {
-  const dl = el('dl');
-  const labels = { requires: t('requires'), media: t('mediaLabel'), movie_receipt: t('receipt'),
-    archipelago_minimum: t('apMin'), ...platforms };
-  for (const [key, raw] of Object.entries(record.compatibility)) {
-    const phrase = ['mediaGame', 'mediaCompanion', 'companionRequires'].find(k => copy[k][0] === raw);
-    const value = phrase ? t(phrase) : typeof raw === 'object' ? JSON.stringify(raw) : String(raw);
-    dl.append(el('dt', '', Object.hasOwn(labels, key) ? labels[key] : key), el('dd', '', value));
-  }
-  return dl;
-}
-
-function install() {
-  const record = current('game');
-  content.append(platformChoices(platform, id => {
-    setPlatform(id);
-    redrawChoice(id);
-  }));
-  if (!platform) content.append(paragraph('desktop'));
-  const steps = el('ol');
-  for (const key of ['check', platform, 'cartridge', 'play'].filter(Boolean)) {
-    steps.append(el('li', '', t(key)));
-  }
-  content.append(heading('launch'), steps);
-  if (platform) {
-    const file = fileFor(record, 'application', platform);
-    if (file) content.append(assetRow(record, file));
-    else if (record) content.append(el('p', 'status', t('absent', platforms[platform])));
-  }
-  content.append(...warning('game'));
-  if (record) content.append(details('compatibility', compatibility(record)));
-  content.append(details('ps1', paragraph('disc'), paragraph('switchStyle')),
-    details('updating', paragraph('backup'), el('code', '', 'Windows · %APPDATA%\\AbsoluteZero\\'),
-      el('code', '', 'Linux / Steam Deck · ~/.local/share/AbsoluteZero/')));
-}
-
 function remaster() {
-  const record = current('remaster');
   const gameReceipt = current('game')?.compatibility.movie_receipt;
-  const receipt = record?.compatibility.movie_receipt;
+  const receipt = current('remaster')?.compatibility.movie_receipt;
   content.append(paragraph('companion'));
   if (gameReceipt != null && receipt != null && receipt !== gameReceipt) {
     content.append(el('p', 'status', t('receiptMismatch')));
@@ -212,124 +150,29 @@ function remaster() {
     companionPlatform = id;
     redrawChoice(id);
   }), ...primary('remaster', companionPlatform));
-  if (record) content.append(details('compatibility', compatibility(record)));
-  content.append(details('how', paragraph('runRemaster'), paragraph('process')),
-    details('ps1', paragraph('disc')), releaseButton('remaster'));
-}
-
-function format(file) {
-  const extension = file.name.split('.').at(-1);
-  return extension === 'zip' ? 'ZIP' : extension;
-}
-
-function assetRow(record, file) {
-  const application = file.role === 'application' && Object.hasOwn(platforms, file.platform);
-  const name = application ? platforms[file.platform] + ' · ' + format(file) : file.name;
-  const download = link(file.url, name + ' · ' + size(file.size), 'download');
-  download.title = file.name;
-  const row = el('div', 'pair', download);
-  const button = hashButton(record, file);
-  button.className = 'text-link';
-  row.append(button);
-  return row;
 }
 
 function archipelago() {
   const record = current('game');
   const minimum = record?.compatibility.archipelago_minimum;
-  content.append(paragraph('players'), heading('host'), paragraph('generate'), ...warning('game'));
-  if (record) {
-    content.append(el('p', 'smallprint', 'Absolute Zero v' + record.version
-      + (minimum ? ' · Archipelago ' + minimum + '+' : '')));
-    const files = ['archipelago', 'examples'].map(role => fileFor(record, role)).filter(Boolean);
-    if (!files.length) content.append(el('p', 'status', t('unavailable')));
-    for (const file of files) content.append(assetRow(record, file));
+  content.append(paragraph('players'), ...warning('game'));
+  if (!record) {
+    if (loading || !catalog?.issues.game) content.append(paragraph(loading ? 'loading' : 'pending'));
+    return;
   }
-  content.append(releaseButton('game'));
-}
-
-function releaseButton(product) {
-  return action(t('history'), () => {
-    historyProduct = product;
-    openPanel('releases');
-  });
-}
-
-function releases() {
-  const stream = catalog?.products[historyProduct];
-  content.append(choices('product', products, historyProduct, id => {
-    historyProduct = id;
-    historyVersion = undefined;
-    redrawChoice(id);
-  }), ...warning(historyProduct));
-  if (stream) {
-    const picker = el('select');
-    const versions = Object.keys(stream.releases).sort((a, b) => b.localeCompare(a, 'en', { numeric: true }));
-    for (const version of versions) {
-      const label = 'v' + version + (version === stream.latest ? ' · ' + t('latest') : '');
-      picker.add(new Option(label, version));
-    }
-    picker.value = Object.hasOwn(stream.releases, historyVersion) ? historyVersion : stream.latest;
-    picker.onchange = () => {
-      historyVersion = picker.value;
-      drawPanel();
-      $('#content select').focus();
-    };
-    const record = stream.releases[picker.value];
-    content.append(el('label', 'release-select', t('version'), picker),
-      link(record.url, t('changes')), details('compatibility', compatibility(record)), heading('releaseFiles'));
-    for (const file of record.files) {
-      if (['application', 'archipelago', 'examples'].includes(file.role)) content.append(assetRow(record, file));
-    }
-    const metadata = record.files.filter(file =>
-      ['source', 'install', 'changelog', 'licenses', 'manifest', 'checksums'].includes(file.role));
-    if (metadata.length) content.append(details('metadata', ...metadata.map(file => assetRow(record, file))));
+  content.append(el('p', 'smallprint', 'Absolute Zero v' + record.version
+    + (typeof minimum === 'string' && minimum ? ' · Archipelago ' + minimum + '+' : '')));
+  const files = ['archipelago', 'examples'].map(role => fileFor(record, role)).filter(Boolean);
+  if (!files.length) content.append(el('p', 'status', t('unavailable')));
+  for (const file of files) {
+    content.append(download(file, 'asset', icon('download'), el('span', '', file.name),
+      el('span', 'file-size', size(file.size))));
   }
-  content.append(link(home + '/releases', t('archive')));
-}
-
-function verify() {
-  const { record, file, previous, scroll } = hashView;
-  if (previous) content.append(action('← ' + t('back'), () => {
-    page = previous;
-    drawPanel();
-    const origin = [...content.querySelectorAll('[aria-label]')].find(b => b.getAttribute('aria-label') === 'SHA-256 · ' + file.name);
-    const group = origin?.closest('details');
-    if (group) group.open = true;
-    panel.scrollTop = scroll;
-    (origin || $('#panel-title')).focus({ preventScroll: true });
-  }));
-  const hash = el('code', 'hash', file.sha256);
-  const button = action(t('copy'), async () => {
-    try {
-      await navigator.clipboard.writeText(file.sha256);
-      button.textContent = t('copied');
-    } catch {
-      window.getSelection().selectAllChildren(hash);
-      button.textContent = t('select');
-    }
-  });
-  button.setAttribute('aria-live', 'polite');
-  const windows = (file.platform === 'all' ? platform : file.platform) === 'windows';
-  content.append(el('strong', '', file.name),
-    el('p', '', t('instructions', windows ? 'PowerShell' : t('terminal'))),
-    el('code', '', (windows ? 'Get-FileHash -Algorithm SHA256 .\\' : 'sha256sum ') + file.name), hash, button);
-  const list = fileFor(record, 'checksums');
-  if (list && list !== file) content.append(link(list.url, t('checksums'), 'download'));
-}
-
-function help() {
-  for (const topic of ['start', 'media', 'movies', 'connect']) {
-    content.append(details(topic + 'Q', paragraph(topic + 'A')));
-  }
-  content.append(paragraph('privacy'), link(home + '/issues/new/choose', t('report')));
 }
 
 function notices() {
-  content.append(paragraph('independent'), paragraph('rights'),
-    link(home + '/blob/main/NOTICES.md', t('fullNotices')), releaseButton('game'),
-    heading('fonts'), link('assets/dm-sans-OFL.txt', 'DM Sans · OFL'),
-    link('assets/cormorant-garamond-OFL.txt', 'Cormorant Garamond · OFL'));
+  content.append(paragraph('independent'), paragraph('rights'), el('h3', '', t('fonts')),
+    el('p', '', 'DM Sans · Cormorant Garamond · SIL Open Font License 1.1'));
 }
 
 function chooseSystem() {
@@ -346,15 +189,14 @@ function redrawChoice(id) {
 }
 
 function drawPanel() {
-  $('#panel-title').textContent = t(page === 'help' ? 'troubleshoot' : page);
+  $('#panel-title').textContent = t(page);
   content.replaceChildren();
-  const screens = { install, remaster, archipelago, releases, verify, help, notices, platforms: chooseSystem };
+  const screens = { remaster, archipelago, notices, platforms: chooseSystem };
   screens[page]();
 }
 
 function openPanel(name) {
   page = name;
-  if (page === 'releases') historyVersion = undefined;
   drawPanel();
   if (!panel.open) panel.showModal();
   panel.scrollTop = 0;
@@ -368,7 +210,7 @@ async function refresh() {
   catalog = await loadCatalog();
   loading = false;
   renderDownloads();
-  if (panel.open && ['install', 'remaster', 'archipelago', 'releases'].includes(page)) {
+  if (panel.open && ['remaster', 'archipelago'].includes(page)) {
     const focus = document.activeElement.dataset.choice;
     if (focus) redrawChoice(focus);
     else drawPanel();
@@ -388,31 +230,9 @@ function localize() {
   renderDownloads();
 }
 
-function menu(expanded) {
-  $('.menu').setAttribute('aria-expanded', String(expanded));
-  $('#nav').classList.toggle('visible', expanded);
-  $('.menu use').setAttribute('href', expanded ? '#close' : '#burger');
-  if (expanded) $('#nav a').focus();
+for (const button of document.querySelectorAll('[data-open]')) {
+  button.onclick = () => openPanel(button.dataset.open);
 }
-
-$('.menu').onclick = () => menu(!$('#nav').classList.contains('visible'));
-document.addEventListener('focusin', e => {
-  if ($('#nav').classList.contains('visible') && !e.target.closest('#nav, .menu')) menu(false);
-});
-document.addEventListener('click', e => {
-  if (!e.target.closest('.menu') && $('#nav').classList.contains('visible')) {
-    menu(false);
-    if (e.target.closest('[data-open]')) $('.menu').focus();
-  }
-  const trigger = e.target.closest('[data-open]');
-  if (trigger) openPanel(trigger.dataset.open);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#nav').classList.contains('visible')) {
-    menu(false);
-    $('.menu').focus();
-  }
-});
 $('.dismiss').onclick = () => panel.close();
 panel.onclick = e => {
   if (e.target !== panel) return;

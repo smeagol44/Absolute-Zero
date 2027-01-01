@@ -20,16 +20,15 @@ accepts an alternate output path, refuses to overwrite an existing file
 and refuses to write inside `docs/`. It embeds the same site, fonts,
 licenses, artwork and catalog reader. Only this copy includes the simulated
 transport and preview controls. Its policy blocks network requests. Clicking
-a download displays the example filename. External links show their
-intended destination. No real files are supplied.
+a download displays the example filename. No real files are supplied.
 
 Choose **Preview · Sample data** to switch between the full catalog,
 individual products, a missing platform, an unidentified device, incompatible
 movie formats, an empty catalog or an outage with and without saved data.
 Try **Retry** to simulate recovery. Check both languages, a narrow window,
 keyboard navigation, the system reduced-motion preference and the snow
-toggle. Compare a previous release's files, checksums and changelog with
-the selected version.
+toggle. Check that only the current application and optional packages are
+offered, including after a failed refresh.
 
 For the production behavior, serve `docs/` over HTTP locally. The browser
 will request the public catalog. Expect an unavailable state while the
@@ -39,9 +38,10 @@ make this test pass.
 ## Download behavior
 
 - Read [schema 1](../catalog.schema.json) and resolve each product’s own
-  latest pointer. Archipelago files belong to the selected game release.
-  Changelogs open the corresponding release page. Only the catalog supplies
-  links to binaries and file-specific checksums.
+  latest pointer. Archipelago files belong to the current game version.
+  Only application, Archipelago world and example files have download links.
+  Product histories and integrity metadata stay out of the interface.
+  All credits appear locally.
 - Validate version, tag, release URL, file metadata and exact asset path
   together. Ignore new products. Reject ambiguous application entries.
   A malformed stream cannot replace an independently valid stream.
@@ -85,7 +85,7 @@ Release publication remains independent.
    records, including mail and verification.
 6. Confirm the DNS check and certificate, then enable **Enforce HTTPS**.
    Visit the apex and optional www address signed out. Check both languages,
-   fonts and images, the media guide and a missing release. After authorized
+   fonts and images, the media requirements and an unavailable download. After authorized
    publication, compare each available product and current file against the
    catalog, including an actual downloaded checksum. Verify that a companion
    update leaves game links unchanged.

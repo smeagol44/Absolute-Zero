@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://raw.githubusercontent.com/smeagol44/Absolute-Zero/downloads/releases.json; base-uri 'none'; form-action 'none'">
   <title>Absolute Zero — Downloads</title>
-  <meta name="description" content="Download and install Absolute Zero, a native PC adaptation of Mortal Kombat Mythologies: Sub-Zero, for Windows, Linux and Steam Deck.">
+  <meta name="description" content="Download Absolute Zero, a native PC adaptation of Mortal Kombat Mythologies: Sub-Zero, for Windows, Linux and Steam Deck.">
   <link rel="icon" href="assets/Absolute-Zero.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
   <script type="module" src="site.js"></script>
@@ -17,16 +17,13 @@
     <symbol id="globe" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/>
     </symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="burger" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="snow" viewBox="0 0 24 24">
       <path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m15 9-4 1 1 4M2.5 17.5l19-11M3 14l4 1-1 4m15-9-4-1 1-4"/>
     </symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
-    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8 12l3 3 5-6"/></symbol>
     <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.5"/></symbol>
     <symbol id="windows" viewBox="0 0 24 24" stroke="none" fill="currentColor">
       <path d="M2 3.7l8.2-1.1v8.6H2zm9.7-1.3L22 1v10.2H11.7zM2 12.7h8.2v8.6L2 20.2zm9.7 0H22V23l-10.3-1.5z"/>
@@ -37,25 +34,15 @@
     <symbol id="steamdeck" viewBox="0 0 24 24" stroke="none" fill="currentColor">
       <circle cx="9" cy="12" r="6.3"/><path d="M9 1a11 11 0 0 1 0 22v-3a8 8 0 0 0 0-16z"/>
     </symbol>
-    <symbol id="github" viewBox="0 0 24 24" stroke="none" fill="currentColor">
-      <path d="M12 1a11 11 0 0 0-3.5 21.43c.55.1.75-.24.75-.53v-2.1c-3.06.67-3.7-1.3-3.7-1.3-.51-1.27-1.22-1.61-1.22-1.61-1-.69.08-.68.08-.68 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.58 1.19 3.21.91.1-.71.38-1.19.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.13-2.96-.11-.29-.49-1.4.11-2.92 0 0 .93-.3 3.03 1.13a10.6 10.6 0 0 1 5.51 0c2.1-1.43 3.03-1.13 3.03-1.13.6 1.52.22 2.63.11 2.92.71.77 1.13 1.76 1.13 2.96 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1 .75 2.04v3.09c0 .3.2.64.76.53A11 11 0 0 0 12 1z"/>
-    </symbol>
   </svg>
   <a class="skip" href="#downloads" data-i="skip">Skip to downloads</a>
   <header>
     <div class="bar wrap">
       <a class="brand" href="#top"><img src="assets/Absolute-Zero.svg" width="48" height="48" alt="">Absolute Zero</a>
-      <nav id="nav" aria-label="Main" data-label="main">
-        <a href="#downloads" aria-current="page" data-i="download">Download</a>
-        <button data-open="install" data-i="install">Installation</button>
-        <button data-open="releases" data-i="releases">Releases</button>
-        <button data-open="help" data-i="help">Help</button>
-      </nav>
       <div class="utilities">
-        <a class="github" href="https://github.com/smeagol44/Absolute-Zero" aria-label="GitHub">
-          <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
-          <span>GitHub</span><svg class="icon small" aria-hidden="true"><use href="#external"/></svg>
-        </a>
+        <button id="motion" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#snow"/></svg>
+        </button>
         <label class="language">
           <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
           <span id="code">EN</span><svg class="icon small" aria-hidden="true"><use href="#down"/></svg>
@@ -64,9 +51,6 @@
             <option value="es" lang="es-419">Español (Latinoamérica)</option>
           </select>
         </label>
-        <button class="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-label="menu">
-          <svg class="icon" aria-hidden="true"><use href="#burger"/></svg>
-        </button>
       </div>
     </div>
   </header>
@@ -84,21 +68,16 @@
             <div id="platforms"></div>
             <div id="primary" aria-live="polite">
               <noscript>
-                Enable JavaScript to select a download, or use
-                <a href="https://github.com/smeagol44/Absolute-Zero/releases">GitHub Releases</a>.
-                <span lang="es-419">Activa JavaScript o consulta las versiones en GitHub.</span>
+                Downloads require JavaScript.
+                <span lang="es-419">Las descargas requieren JavaScript.</span>
               </noscript>
             </div>
             <p class="media"><svg class="icon" aria-hidden="true"><use href="#info"/></svg>
-              <span data-i="media">Requires your own N64 game file.</span>
-              <button data-open="install" data-i="guide">Setup guide</button>
+              <span data-i="media">Requires your own N64 USA Rev. 0 ROM (.z64).</span>
             </p>
           </div>
         </div>
       </div>
-      <button id="motion" hidden>
-        <svg class="icon" aria-hidden="true"><use href="#snow"/></svg>
-      </button>
     </section>
     <section class="extras wrap" aria-labelledby="optional">
       <h2 id="optional" class="rule"><span data-i="optional">Optional downloads</span></h2>
@@ -132,11 +111,7 @@
   </main>
   <footer class="wrap">
     <p data-i="byward">Powered by the Byward Engine</p>
-    <div>
-      <button data-open="notices" data-i="notices">Credits &amp; notices</button>
-      <a href="https://github.com/smeagol44/Absolute-Zero/issues/new/choose" data-i="report">Report an issue</a>
-      <a href="https://github.com/smeagol44/Absolute-Zero/releases">GitHub Releases</a>
-    </div>
+    <button data-open="notices" data-i="notices">Credits &amp; notices</button>
   </footer>
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="panel-heading">

@@ -41,14 +41,13 @@ async function simulatedCatalog() {
 }
 
 const styles = el('style', '', `
-  #demo { position:absolute; bottom:36px; right:calc(max(5.5%, (100% - 1400px) / 2) + 54px);
+  #demo { position:absolute; bottom:36px; right:max(5.5%, (100% - 1400px) / 2);
     height:43px; padding:0 14px; font-size:.8rem; border:1px solid #b1e7ff55;
     border-radius:24px; background:#041222d9; color:#d2ecff; }
   #demo:hover {border-color: var(--ice);}
   #simulation {padding:24px; width:min(92vw,480px); overflow-wrap:anywhere}
   #simulation > *+* {margin-top:16px}
   #simulation h2 {font:700 1.76rem/1.2 var(--serif)}
-  #simulation pre {white-space:pre-wrap;font-size:.85rem}
   #simulation button {min-height:44px;padding:8px 16px;color:var(--ice);border:1px solid var(--rule)}
   #simulation select {width:100%;padding:12px;background:#0a293e;color:white}
   @media (max-width:760px){#demo {top:14px;right:auto;left:4.5%;height:38px;font-size:.74rem}}
@@ -59,12 +58,12 @@ demoPanel.id = 'simulation';
 demoPanel.setAttribute('aria-labelledby', 'sim-title');
 document.body.append(demoPanel);
 const tr = (en, es) => language === 'es' ? es : en;
-const disclaimer = () => tr('This offline preview uses simulated releases. No files will be downloaded and no external pages will open.',
-  'Esta vista previa sin conexión usa versiones simuladas. No se descargarán archivos ni se abrirán páginas externas.');
+const disclaimer = () => tr('This offline preview uses sample data. No files will be downloaded.',
+  'Esta vista previa sin conexión usa datos de ejemplo. No se descargarán archivos.');
 function simulate(title, ...children) {
   const h = el('h2', '', title);
   h.id = 'sim-title';
-  demoPanel.replaceChildren(h, ...children, action(t('close'), () => demoPanel.close(), ''));
+  demoPanel.replaceChildren(h, ...children, action(t('close'), () => demoPanel.close()));
   demoPanel.showModal();
 }
 const demo = action('', () => {
@@ -81,7 +80,7 @@ const demo = action('', () => {
     refresh();
   };
   simulate(tr('Preview settings', 'Opciones de vista previa'), el('p', '', disclaimer()), select);
-}, '');
+});
 demo.id = 'demo';
 $('.hero').append(demo);
 function labelDemo() {
@@ -92,27 +91,11 @@ labelDemo();
 $('#language').addEventListener('change', labelDemo);
 
 function simulateLink(event) {
-  const anchor = event.target.closest('a');
+  const anchor = event.target.closest('a[data-sample]');
   if (!anchor) return;
-  const url = anchor.getAttribute('href');
-  if (url.startsWith('#')) return;
   event.preventDefault();
-  if (Object.hasOwn(licenses, url)) {
-    simulate(anchor.textContent, el('pre', '', licenses[url]));
-    return;
-  }
-  const download = url.includes('/releases/download/');
-  const changes = url.includes('/releases/tag/');
-  const title = download ? tr('Simulated download', 'Descarga simulada')
-    : changes ? tr('Sample changelog', 'Ejemplo de cambios') : tr('External link', 'Enlace externo');
-  const message = el('p', '', disclaimer());
-  const value = el('code', '', download ? url.split('/').at(-1) : url);
-  if (changes) {
-    const note = url.includes('remaster-v')
-      ? tr('Improved progress reporting for completed movies.', 'Mejoras en el indicador de progreso de las cinemáticas.')
-      : tr('Improved controller navigation in the main menu.', 'Mejoras en la navegación del menú principal con control.');
-    simulate(title, value, el('p', '', note), message);
-  } else simulate(title, value, message);
+  simulate(tr('Simulated download', 'Descarga simulada'),
+    el('code', '', anchor.dataset.sample), el('p', '', disclaimer()));
 }
 document.addEventListener('click', simulateLink, true);
 document.addEventListener('auxclick', simulateLink, true);

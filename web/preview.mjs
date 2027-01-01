@@ -21,18 +21,21 @@ export function preview() {
   };
   const ui = [
     'const sample = ' + JSON.stringify(example()) + ';',
-    'const licenses = ' + JSON.stringify(licenses) + ';',
     readFileSync(new URL('simulation.js', import.meta.url), 'utf8')
   ].join('\n');
   const js = read('site.js')
     .replace(/from '\.\/(catalog|copy)\.js'/g, (_, file) =>
       "from 'data:text/javascript;base64," + Buffer.from(read(file + '.js')).toString('base64') + "'")
+    .replace(/anchor\.href = file\.url;\s*anchor\.download = file\.name;/,
+      "anchor.href = '#demo'; anchor.dataset.sample = file.name;")
     .replace('await loadCatalog()', 'await simulatedCatalog()')
     .replace('localize();\nrefresh();', () => 'localize();\n' + ui + '\nrefresh();');
-  if (!js.includes('await simulatedCatalog()') || !js.includes('function simulatedCatalog(')) {
+  if (!js.includes('anchor.dataset.sample') || !js.includes('await simulatedCatalog()') || !js.includes('function simulatedCatalog(')) {
     throw Error('Preview transport missing');
   }
   return read('index.html')
+    .replace('</body>', () => '<script type="application/json" id="font-licenses">' +
+      JSON.stringify(licenses).replaceAll('<', '\\u003c') + '</script></body>')
     .replace(/(src|href)="(assets\/[^"]+)"/g, (_, attr, path) => attr + '="' + inline(path) + '"')
     .replace(/content="default-src [^"]+"/, `content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"`)
     .replace('<link rel="stylesheet" href="site.css">', () => '<style>' + css + '</style>')

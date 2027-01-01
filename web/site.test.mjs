@@ -22,7 +22,6 @@ test('static entry point uses relative local resources and a single catalog orig
   ];
   for (const [, path] of refs) {
     if (path.startsWith('#')) assert.ok(html.includes('id="' + path.slice(1) + '"'), path);
-    else if (path.startsWith('https:')) assert.match(path, /^https:\/\/github\.com\/smeagol44\/Absolute-Zero(\/|$)/);
     else {
       assert.ok(new URL(path, root).href.startsWith(root.href), path);
       assert.ok(existsSync(new URL(path, root)), path);
@@ -44,7 +43,7 @@ test('both languages cover visible copy, accessible labels and matching placehol
   }
   for (const [, key] of [
     ...html.matchAll(/data-(?:i|label|open)="(\w+)"/g),
-    ...site.matchAll(/\b(?:t|heading|paragraph|details|choices)\('(\w+)'/g)
+    ...site.matchAll(/\b(?:t|paragraph)\('(\w+)'/g)
   ]) assert.ok(Object.hasOwn(copy, key), key);
 });
 
@@ -74,4 +73,17 @@ test('portable preview embeds styles, images, licenses, JS modules and its own n
   assert.doesNotMatch(script, /from '\.\/|await loadCatalog\(\)/);
   const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: script });
   assert.equal(result.status, 0, result.stderr.toString());
+});
+
+test('only current package files become external links, including during catalog failures', () => {
+  assert.doesNotMatch(html, /<nav\b|<a\b[^>]*href="(?!#)/i);
+  assert.deepEqual([...site.matchAll(/\.href\s*=\s*([^;]+);/g)].map(m => m[1]), ['file.url']);
+  assert.deepEqual([...html.matchAll(/data-open="(\w+)"/g)].map(m => m[1]), ['remaster', 'archipelago', 'notices']);
+  const labels = Object.values(copy).flat().join('\n');
+  assert.doesNotMatch(labels + site + html.split('<body')[1],
+    /github|\breleases?\b|checksum|SHA-?256|changelog|\binstall\w*|\bhelp\b|report an issue|informar un problema|instrucciones|instalaci[oó]n|\bayuda\b|versiones anteriores|c[oó]digo fuente/i);
+  assert.doesNotMatch(site, /\.releases\b|\.files\b|\.sha256\b|\.tag\b/);
+  const demo = preview();
+  assert.doesNotMatch(demo, /anchor\.href = file\.url|anchor\.download = file\.name/);
+  assert.match(demo, /anchor\.dataset\.sample = file\.name/);
 });
