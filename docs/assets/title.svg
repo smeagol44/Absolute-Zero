@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 604 235" fill-rule="evenodd">
+  <title>Absolute Zero</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#f5fdff"/>
+      <stop offset=".18" stop-color="#d0eaf6"/>
+      <stop offset=".38" stop-color="#fff"/>
+      <stop offset=".58" stop-color="#b1cfdf"/>
+      <stop offset=".76" stop-color="#75a3bc"/>
+      <stop offset=".99" stop-color="#defaff"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".52" stop-color="#e5fcff"/>
+      <stop offset=".7" stop-color="#7399b7"/>
+      <stop offset="1" stop-color="#e6ffff"/>
+    </linearGradient>
+    <linearGradient id="blade" x2="1" y2="0">
+      <stop stop-color="#50daff" stop-opacity="0"/>
+      <stop offset=".8" stop-color="#a5ebff"/>
+      <stop offset="1" stop-color="#bffcff"/>
+    </linearGradient>
+    <filter id="crystal" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".052 .1" numOctaves="4" seed="8" result="grain"/>
+      <feColorMatrix in="grain" type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="4" intercept="-1.5"/>
+        <feFuncG type="linear" slope="4" intercept="-1.5"/>
+        <feFuncB type="linear" slope="4" intercept="-1.5"/>
+      </feComponentTransfer>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <g id="absolute">
+      <path d="M4 82L12 78 44 5 76 78 84 82H52L60 78 52 58H29L21 78 29 82ZM31 52H50L41 29Z"/>
+      <path d="M91 11H120C148 11 151 35 132 43C159 49 154 82 121 82H91L99 78V15ZM113 16V42H118C135 42 135 16 119 16ZM113 47V76L120 77C141 77 139 47 119 47Z"/>
+      <path d="M211 10L210 27C203 8 178 12 179 25C180 36 216 43 216 61C216 79 197 89 167 81L166 62C174 87 203 82 203 67C203 53 168 48 168 28C168 16 181 5 204 11Z"/>
+      <path id="oval" d="M273 9C326 9 326 84 271 84C218 84 218 9 273 9ZM271 14C239 14 241 79 273 79C305 79 303 14 271 14Z"/>
+      <path d="M327 11H358L349 15V76H370L384 64 378 82H327L335 78V15Z"/>
+      <path d="M381 11H411L404 15V55C404 83 445 84 445 54V15L437 11H460L452 15V55C452 93 390 95 390 56V15Z"/>
+      <path d="M469 8L475 11H525L532 8V26L523 17H507V78L516 82H484L493 78V17H477L467 26Z"/>
+      <path d="M544 11H587L595 8V27L587 17H566V42H584L590 37V53L584 48H566V76H588L600 64 596 82H544L552 78V15Z"/>
+    </g>
+    <g id="zero">
+      <path d="M78 96L88 100H173L100 211H154L172 192 165 226 154 222H65L139 111H93L73 131Z"/>
+      <path d="M188 100H259L272 96V126L258 110H224V151H253L264 143V170L253 162H224V211H263L283 190 276 222H188L200 215V107Z"/>
+      <path d="M300 100H354C398 100 405 148 369 161C385 182 403 216 427 226C400 225 388 222 373 205L345 165H337V215L350 222H300L313 215V107ZM337 110V156H346C375 156 374 110 346 110Z"/>
+      <path d="M477 97C566 97 566 225 474 225C385 225 385 97 477 97ZM473 106C420 106 423 216 478 216C530 216 527 106 473 106Z"/>
+    </g>
+    <g id="title">
+      <use xlink:href="#absolute"/>
+      <use xlink:href="#zero"/>
+    </g>
+    <path id="left" d="M0 161L32 159 41 154 49 161 41 168 32 163ZM41 157L37 161 41 165 45 161Z"/>
+  </defs>
+  <use xlink:href="#title" y="3" fill="#123953" stroke="#071927" stroke-width="3"/>
+  <use xlink:href="#title" y="1.6" fill="#86b6d3" stroke="#3e657f" stroke-width="2"/>
+  <use xlink:href="#title" fill="url(#ice)" stroke="url(#edge)" stroke-width="1.1"/>
+  <use xlink:href="#title" opacity=".16" filter="url(#crystal)"/>
+  <g fill="url(#blade)">
+    <use xlink:href="#left"/>
+    <use xlink:href="#left" transform="translate(604) scale(-1 1)"/>
+  </g>
+</svg>
