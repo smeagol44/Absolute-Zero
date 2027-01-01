@@ -33,7 +33,7 @@ function size(bytes) {
   const unit = bytes < 1000 ? 0 : bytes < 1e6 ? 1 : bytes < 1e9 ? 2 : 3;
   const number = (bytes / (1000 ** unit)).toLocaleString(document.documentElement.lang,
     { maximumFractionDigits: 1 });
-  return number + ' ' + ['B', 'KB', 'MB', 'GB'][unit];
+  return number + '\u00a0' + ['B', 'KB', 'MB', 'GB'][unit];
 }
 
 // All catalog text is appended as text nodes. Links use validated record URLs.
@@ -122,9 +122,8 @@ function primary(product, system) {
     label = t('for', platforms[system]);
     button.href = file.url;
     button.append(icon('download'));
-    const format = file.name.split('.').at(-1);
     result.push(el('div', 'meta', el('span', '', 'v' + record.version),
-      el('span', '', size(file.size)), el('span', '', format === 'zip' ? 'ZIP' : format),
+      el('span', '', size(file.size)), el('span', '', format(file)),
       hashButton(record, file)));
   } else if (!record) {
     button.disabled = true;
@@ -184,12 +183,14 @@ function install() {
     redrawChoice(id);
   }));
   if (!platform) content.append(paragraph('desktop'));
-  else {
-    const steps = el('ol');
-    for (const key of ['check', platform, 'cartridge', 'play']) steps.append(el('li', '', t(key)));
-    content.append(heading('launch'), steps);
+  const steps = el('ol');
+  for (const key of ['check', platform, 'cartridge', 'play'].filter(Boolean)) {
+    steps.append(el('li', '', t(key)));
+  }
+  content.append(heading('launch'), steps);
+  if (platform) {
     const file = fileFor(record, 'application', platform);
-    if (file) content.append(link(file.url, t('for', platforms[platform]) + ' · ' + size(file.size), 'download'));
+    if (file) content.append(assetRow(record, file));
     else if (record) content.append(el('p', 'status', t('absent', platforms[platform])));
   }
   content.append(...warning('game'));
@@ -216,8 +217,17 @@ function remaster() {
     details('ps1', paragraph('disc')), releaseButton('remaster'));
 }
 
+function format(file) {
+  const extension = file.name.split('.').at(-1);
+  return extension === 'zip' ? 'ZIP' : extension;
+}
+
 function assetRow(record, file) {
-  const row = el('div', 'pair', link(file.url, file.name + ' · ' + size(file.size), 'download'));
+  const application = file.role === 'application' && Object.hasOwn(platforms, file.platform);
+  const name = application ? platforms[file.platform] + ' · ' + format(file) : file.name;
+  const download = link(file.url, name + ' · ' + size(file.size), 'download');
+  download.title = file.name;
+  const row = el('div', 'pair', download);
   const button = hashButton(record, file);
   button.className = 'text-link';
   row.append(button);

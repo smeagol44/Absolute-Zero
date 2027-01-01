@@ -1,17 +1,21 @@
 // Included only by the standalone HTML generator.
 let scenario = 'full';
+let retryPending = false;
 const modes = {
   full: ['All products', 'Todos los productos'],
   game: ['Game only', 'Solo el juego'],
   companion: ['Companion only', 'Solo la aplicación'],
   partial: ['Windows game only', 'Juego solo para Windows'],
+  unknown: ['Unrecognized device', 'Dispositivo no reconocido'],
   incompatible: ['Movie format mismatch', 'Formatos de video incompatibles'],
   empty: ['Before first release', 'Sin versiones publicadas'],
-  offline: ['Catalog unavailable', 'Catálogo no disponible'],
-  cached: ['Offline with saved data', 'Sin conexión, con datos guardados']
+  offline: ['Offline until retry', 'Sin conexión hasta reintentar'],
+  cached: ['Saved data until retry', 'Datos guardados hasta reintentar']
 };
 
 async function simulatedCatalog() {
+  if (retryPending) scenario = 'full';
+  retryPending = false;
   const data = JSON.parse(JSON.stringify(sample));
   if (scenario === 'game') delete data.products.remaster;
   if (scenario === 'companion') delete data.products.game;
@@ -32,7 +36,8 @@ async function simulatedCatalog() {
   const ok = async () => ({ ok: true, json: async () => data });
   const down = async () => { throw Error('Simulated outage'); };
   if (scenario === 'cached') await loadCatalog(ok, cache);
-  return loadCatalog(['cached', 'offline'].includes(scenario) ? down : ok, cache);
+  retryPending = ['cached', 'offline'].includes(scenario);
+  return loadCatalog(retryPending ? down : ok, cache);
 }
 
 const styles = el('style', '', `
@@ -69,7 +74,9 @@ const demo = action('', () => {
   select.value = scenario;
   select.onchange = () => {
     scenario = select.value;
+    retryPending = false;
     if (scenario === 'partial') setPlatform('linux');
+    if (scenario === 'unknown') setPlatform(null);
     demoPanel.close();
     refresh();
   };
@@ -84,7 +91,7 @@ function labelDemo() {
 labelDemo();
 $('#language').addEventListener('change', labelDemo);
 
-document.addEventListener('click', event => {
+function simulateLink(event) {
   const anchor = event.target.closest('a');
   if (!anchor) return;
   const url = anchor.getAttribute('href');
@@ -106,4 +113,6 @@ document.addEventListener('click', event => {
       : tr('Improved controller navigation in the main menu.', 'Mejoras en la navegación del menú principal con control.');
     simulate(title, value, el('p', '', note), message);
   } else simulate(title, value, message);
-}, true);
+}
+document.addEventListener('click', simulateLink, true);
+document.addEventListener('auxclick', simulateLink, true);
