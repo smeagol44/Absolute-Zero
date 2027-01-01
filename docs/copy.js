@@ -1,5 +1,5 @@
 export const copy = {
-  page: ['Absolute Zero — Downloads', 'Absolute Zero — Descargas'],
+  page: ['Absolute Zero', 'Absolute Zero'],
   skip: ['Skip to downloads', 'Ir a las descargas'],
   language: ['Language', 'Idioma'],
   close: ['Close', 'Cerrar'],
