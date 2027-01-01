@@ -9,6 +9,7 @@ export const copy = {
   remasterTag: ['Enhance your PlayStation movies offline.', 'Mejora las cinemáticas de PlayStation sin conexión.'],
   archipelagoTag: ['Set up a multiworld randomizer with friends.', 'Configura una partida multiworld con amigos.'],
   byward: ['Powered by the Byward Engine', 'Desarrollado con Byward Engine'],
+  aiCredit: ['Website created with AI assistance', 'Sitio web creado con asistencia de IA'],
   notices: ['Credits & notices', 'Créditos y avisos'],
   snow: ['Snowfall', 'Nieve'],
   platform: ['Platform', 'Plataforma'],
