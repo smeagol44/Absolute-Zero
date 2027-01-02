@@ -1,5 +1,6 @@
 import { latest, fileFor, suggestPlatform, loadCatalog } from './catalog.js';
 import { copy } from './copy.js';
+import { createGuide } from './guide.js';
 
 const $ = selector => document.querySelector(selector);
 const panel = $('#panel');
@@ -217,6 +218,8 @@ async function refresh() {
   }
 }
 
+const localizeGuide = createGuide({ $, el, icon, t });
+
 function localize() {
   document.documentElement.lang = language === 'es' ? 'es-419' : 'en';
   document.title = t('page');
@@ -228,6 +231,7 @@ function localize() {
   $('#motion').setAttribute('aria-label', t('snow'));
   $('#platforms').replaceChildren(platformChoices(platform, setPlatform));
   renderDownloads();
+  localizeGuide(language);
 }
 
 for (const button of document.querySelectorAll('[data-open]')) {

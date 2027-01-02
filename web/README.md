@@ -35,6 +35,20 @@ will request the public catalog. Expect an unavailable state while the
 repository is private or before publication. Never insert credentials to
 make this test pass.
 
+## Features and About
+
+Keep both languages together in `docs/features.js`. Each topic has an
+interactive example and a list of expandable entries. **All features**
+searches the two languages together, including the example descriptions.
+The drawings in `docs/figures.js` use original geometry and the same
+landscape as the header. Do not add game assets, screenshots or character
+names. Use the short names MKMSZ and MKT in player-facing text.
+
+Check the tabs with the arrow keys, Home and End. Try changing the import
+source, searching for `minimapa` in English, switching languages and
+returning to the example. The guide works without a catalog. The previous
+project link in About opens `https://mkmszr.cc/` only when selected.
+
 ## Download behavior
 
 - Read [schema 1](../catalog.schema.json) and resolve each product’s own

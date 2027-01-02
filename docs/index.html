@@ -7,11 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://raw.githubusercontent.com/smeagol44/Absolute-Zero/downloads/releases.json; base-uri 'none'; form-action 'none'">
   <title>Absolute Zero</title>
-  <meta name="description" content="Download Absolute Zero, a native PC adaptation of Mortal Kombat Mythologies: Sub-Zero, for Windows, Linux and Steam Deck.">
+  <meta name="description" content="Download Absolute Zero, a native PC adaptation of MKMSZ, for Windows, Linux and Steam Deck.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://absolute-zero.cc/">
   <meta property="og:title" content="Absolute Zero">
-  <meta property="og:description" content="Play Mortal Kombat Mythologies: Sub-Zero on Windows, Linux and Steam Deck.">
+  <meta property="og:description" content="Play MKMSZ on Windows, Linux and Steam Deck.">
   <meta property="og:image" content="https://absolute-zero.cc/assets/az-share.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="600">
@@ -20,6 +20,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="assets/Absolute-Zero.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="guide.css">
   <script type="module" src="site.js"></script>
 </head>
 <body id="top">
@@ -29,6 +30,7 @@
     </symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="search-ico" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="snow" viewBox="0 0 24 24">
       <path d="M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M3 10l4-1-1-4m15 9-4 1 1 4M2.5 17.5l19-11M3 14l4 1-1 4m15-9-4-1 1-4"/>
@@ -49,6 +51,11 @@
   <header>
     <div class="bar wrap">
       <a class="brand" href="#top"><img src="assets/Absolute-Zero.svg" width="48" height="48" alt="">Absolute Zero</a>
+      <nav class="main-nav" aria-label="Sections" data-label="sections">
+        <a href="#top" data-i="download" aria-current="location">Download</a>
+        <a href="#features" data-i="features">Features</a>
+        <a href="#about" data-i="about">About</a>
+      </nav>
       <div class="utilities">
         <button id="motion" hidden>
           <svg class="icon" aria-hidden="true"><use href="#snow"/></svg>
@@ -72,7 +79,7 @@
         <div class="hero-content">
           <h1 id="title"><img src="assets/title.svg" width="604" height="235" alt="Absolute Zero"></h1>
           <p class="intro"><span data-i="adaptation">A native PC adaptation of</span>
-            <strong>Mortal Kombat Mythologies: Sub-Zero</strong>
+            <strong>MKMSZ</strong>
           </p>
           <div id="downloads" tabindex="-1">
             <div id="platforms"></div>
@@ -116,6 +123,64 @@
             <span class="extra-link" id="archipelago-link"></span>
           </span>
         </button>
+      </div>
+    </section>
+
+    <section id="features" class="guide" aria-labelledby="guide-title">
+      <div class="guide-wrap">
+        <div class="guide-heading">
+          <h2 id="guide-title" tabindex="-1" data-i="features">Features</h2>
+          <span class="tracery" aria-hidden="true"></span>
+          <button type="button" class="index-toggle" hidden aria-controls="all-features" aria-expanded="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#search-ico"/></svg>
+            <span>All features</span>
+          </button>
+        </div>
+        <noscript>Enable JavaScript to explore the features. <span lang="es-419">Activa JavaScript para explorar las funciones.</span></noscript>
+        <div id="topics" hidden>
+          <div class="topics" role="tablist"></div>
+          <div id="topic" role="tabpanel" tabindex="0"></div>
+          <div class="topic-nav"></div>
+        </div>
+        <div id="all-features" hidden>
+          <div class="index-tools">
+            <label class="finder"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#search-ico"/></svg>
+              <input id="filter" type="search" autocomplete="off" maxlength="90" spellcheck="false">
+            </label>
+            <button class="expand" type="button"></button>
+          </div>
+          <div class="matched" role="status"></div>
+          <div id="results"></div>
+        </div>
+      </div>
+    </section>
+    <section id="about" aria-labelledby="about-title">
+      <div class="guide-wrap story-grid">
+        <div class="origin">
+          <h2 id="about-title" data-i="aboutTitle" tabindex="-1">About Absolute Zero</h2>
+          <p data-i="origin">When we made MKMSZ Randomizer, we saw how moving a single key could change the route through the whole game. We wanted to go further. Our work reconstructing the Nintendo 64 code and building the Byward Engine gave us a way to bring MKMSZ to PC. That’s how Absolute Zero began.</p>
+          <p data-i="vision">Even on a widescreen display at 144 Hz, with a friend playing beside you, a jump should feel just as it did in MKMSZ. We want sharper visuals and smoother motion that stay true to the original style. Our long-term goal is to make every part of the game moddable.</p>
+        </div>
+        <aside class="related" aria-labelledby="previous">
+          <h3 class="eyebrow" id="previous" data-i="previous">Previous project</h3>
+          <div class="previous-project">
+            <svg aria-hidden="true" class="cartridge" viewBox="0 0 90 90" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path fill="#091d2b" d="M10 27 16 20 70 9 81 15 84 61 78 68 23 81 13 74Z"/>
+              <path fill="#164457" d="M10 27 16 20 70 9 81 15 76 22 24 34Z"/>
+              <path fill="#0d2939" d="m10 27 14 7 2 46-13-6z"/>
+              <path d="m24 34 52-12 2 46M15 23l11 5 53-11M34 33l32-7 1 30-31 8zM30 73l43-10m-40 15v-5m36-9v6" />
+              <path d="m41 44 4-1c7-1 5 13 14 11l4-1m-4-2 4 2-4 4M41 58l4-1c7-1 4-17 13-19l4-1m-4-2 4 2-4 4" stroke="#a0ecff" stroke-width="2.1"/>
+              <path d="M16 38v5m1 7v5m1 7v5" stroke-width="3"/>
+            </svg>
+            <div>
+              <h4>MKMSZ Randomizer</h4>
+              <p data-i="previousText">A patcher for your own N64 copy of MKMSZ. Choose a seed and a set of rules to shuffle items, keys and powers across eight stages.</p>
+              <a class="old-link" href="https://mkmszr.cc/" target="_blank" rel="noopener noreferrer">mkmszr.cc
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>
+              </a>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   </main>
