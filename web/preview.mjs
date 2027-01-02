@@ -13,8 +13,15 @@ function inline(path) {
   return 'data:' + mime + ';base64,' + readFileSync(root + path).toString('base64');
 }
 
+// Inline the site's local module graph so the preview also works from file://.
+function inlineModules(source) {
+  return source.replace(/from '\.\/([a-z]+\.js)'/g, (_, file) => {
+    const code = inlineModules(read(file));
+    return "from 'data:text/javascript;base64," + Buffer.from(code).toString('base64') + "'";
+  });
+}
+
 export function preview() {
-  const css = read('site.css').replace(/url\("([^"]+)"\)/g, (_, file) => 'url("' + inline(file) + '")');
   const licenses = {
     'assets/dm-sans-OFL.txt': read('assets/dm-sans-OFL.txt'),
     'assets/cormorant-garamond-OFL.txt': read('assets/cormorant-garamond-OFL.txt')
@@ -23,9 +30,7 @@ export function preview() {
     'const sample = ' + JSON.stringify(example()) + ';',
     readFileSync(new URL('simulation.js', import.meta.url), 'utf8')
   ].join('\n');
-  const js = read('site.js')
-    .replace(/from '\.\/(catalog|copy)\.js'/g, (_, file) =>
-      "from 'data:text/javascript;base64," + Buffer.from(read(file + '.js')).toString('base64') + "'")
+  const js = inlineModules(read('site.js'))
     .replace(/anchor\.href = file\.url;\s*anchor\.download = file\.name;/,
       "anchor.href = '#demo'; anchor.dataset.sample = file.name;")
     .replace('await loadCatalog()', 'await simulatedCatalog()')
@@ -38,7 +43,8 @@ export function preview() {
       JSON.stringify(licenses).replaceAll('<', '\\u003c') + '</script></body>')
     .replace(/(src|href)="(assets\/[^"]+)"/g, (_, attr, path) => attr + '="' + inline(path) + '"')
     .replace(/content="default-src [^"]+"/, `content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"`)
-    .replace('<link rel="stylesheet" href="site.css">', () => '<style>' + css + '</style>')
+    .replace(/<link rel="stylesheet" href="([a-z]+\.css)">/g, (_, file) =>
+      '<style>' + read(file).replace(/url\("([^"]+)"\)/g, (_, path) => 'url("' + inline(path) + '")') + '</style>')
     .replace('<script type="module" src="site.js"></script>', () => '<script type="module">' + js + '</script>');
 }
 
